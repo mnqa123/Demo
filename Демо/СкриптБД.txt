@@ -1,0 +1,80 @@
+-- Таблица типов материалов
+CREATE TABLE Тип_материала (
+    id_материала INT IDENTITY(1,1) PRIMARY KEY,
+    тип_материала VARCHAR(50) NOT NULL,
+    процент_перерасхода DECIMAL(5,2) NOT NULL
+);
+
+-- Таблица партнеров
+CREATE TABLE Партнеры (
+    id_партнера INT IDENTITY(1,1) PRIMARY KEY,
+    наименование_партнера VARCHAR(100) NOT NULL,
+    руководитель VARCHAR(100),
+    электронная_почта VARCHAR(100),
+    телефон VARCHAR(20),
+    юридический_адрес TEXT
+);
+
+-- Таблица типов услуг
+CREATE TABLE Тип_услуги (
+    id_типа_услуги INT IDENTITY(1,1) PRIMARY KEY,
+    тип_услуги VARCHAR(50) NOT NULL,
+    коэффициент_сложности DECIMAL(3,1) NOT NULL
+);
+
+-- Таблица услуг
+CREATE TABLE Услуги (
+    id_услуги INT IDENTITY(1,1) PRIMARY KEY,
+    id_типа_услуги INT FOREIGN KEY REFERENCES Тип_услуги(id_типа_услуги),
+    наименование_услуги VARCHAR(100) NOT NULL,
+    код_услуги VARCHAR(20) NOT NULL,
+    минимальная_стоимость DECIMAL(10,2) NOT NULL
+);
+
+-- Таблица выполненных услуг
+CREATE TABLE Выполненные_услуги (
+    id_выполненной_услуги INT IDENTITY(1,1) PRIMARY KEY,
+    id_услуги INT FOREIGN KEY REFERENCES Услуги(id_услуги),
+    id_партнера INT FOREIGN KEY REFERENCES Партнеры(id_партнера),
+    количество_услуг INT NOT NULL,
+    дата_выполнения DATE NOT NULL
+);
+
+-- Дополнительная таблица: Расход материалов по услугам
+CREATE TABLE Расход_материалов (
+    id_расхода INT IDENTITY(1,1) PRIMARY KEY,
+    id_услуги INT FOREIGN KEY REFERENCES Услуги(id_услуги),
+    id_материала INT FOREIGN KEY REFERENCES Тип_материала(id_материала),
+    норма_расхода DECIMAL(8,2) NOT NULL
+);
+
+-- Дополнительная таблица: Отзывы клиентов
+CREATE TABLE Отзывы (
+    id_отзыва INT IDENTITY(1,1) PRIMARY KEY,
+    id_партнера INT FOREIGN KEY REFERENCES Партнеры(id_партнера),
+    оценка INT CHECK (оценка >= 1 AND оценка <= 5),
+    комментарий TEXT,
+    дата_отзыва DATE NOT NULL
+);
+
+-- Таблица цен материалов
+CREATE TABLE Цены_материалов (
+    id_цены INT IDENTITY(1,1) PRIMARY KEY,
+    id_материала INT FOREIGN KEY REFERENCES Тип_материала(id_материала),
+    цена DECIMAL(10,2) NOT NULL,
+    дата_начала DATE NOT NULL DEFAULT GETDATE()
+);
+
+-- Таблица норм времени на услуги
+CREATE TABLE Нормы_времени (
+    id_нормы INT IDENTITY(1,1) PRIMARY KEY,
+    id_услуги INT FOREIGN KEY REFERENCES Услуги(id_услуги),
+    норма_времени_часы DECIMAL(5,2) NOT NULL
+);
+
+-- Таблица ставок сотрудников
+CREATE TABLE Ставки_сотрудников (
+    id_ставки INT IDENTITY(1,1) PRIMARY KEY,
+    квалификация VARCHAR(50) NOT NULL,
+    часовая_ставка DECIMAL(10,2) NOT NULL
+);
